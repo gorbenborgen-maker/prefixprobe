@@ -470,7 +470,7 @@ class TestEngineParsersPricingV011(unittest.TestCase):
 
 class TestAdversarialReportersAndCliV011(unittest.TestCase):
     def test_deep_json_returns_exit_2_without_recursion_error(self) -> None:
-        deep_json = "[" * 1500 + "]" * 1500
+        deep_json = "[" * 5000 + "]" * 5000
         with tempfile.TemporaryDirectory() as td:
             p = Path(td) / "deep.jsonl"
             p.write_text(deep_json + "\n", encoding="utf-8")
