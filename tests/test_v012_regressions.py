@@ -165,7 +165,7 @@ class TestV012Regressions(unittest.TestCase):
             "import prefixprobe\n"
             "import prefixprobe.botocore_hook as bh\n"
             "assert hasattr(bh, 'attach_botocore')\n"
-            "assert prefixprobe.__version__ == '0.2.1'\n"
+            "assert prefixprobe.__version__ == '0.2.2'\n"
             "assert 'create_proxy_app' in prefixprobe.__all__\n"
         )
         proc = subprocess.run(

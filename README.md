@@ -1,5 +1,12 @@
 # prefixprobe
 
+<p>
+  <a href="https://github.com/gorbenborgen-maker/prefixprobe/actions/workflows/ci.yml"><img src="https://github.com/gorbenborgen-maker/prefixprobe/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="https://pypi.org/project/prefixprobe/"><img src="https://img.shields.io/pypi/v/prefixprobe" alt="PyPI"></a>
+  <a href="https://pypi.org/project/prefixprobe/"><img src="https://img.shields.io/pypi/pyversions/prefixprobe" alt="Python"></a>
+  <a href="https://github.com/gorbenborgen-maker/prefixprobe/blob/main/LICENSE"><img src="https://img.shields.io/badge/License-Apache_2.0-blue.svg" alt="License"></a>
+</p>
+
 **Runtime & CI KV/prompt-cache drift auditor, transparent HTTP/SSE/EventStream proxy, and 1-line `botocore` hook for AWS Bedrock, Anthropic, OpenAI, Google Gemini, vLLM, SGLang, llama.cpp, and Ollama.**
 
 Created and maintained by **[gorbenborgen-maker](https://github.com/gorbenborgen-maker)**.
@@ -105,7 +112,7 @@ steps:
   - uses: actions/checkout@v4
     with:
       persist-credentials: false
-  - uses: gorbenborgen-maker/prefixprobe@v0.2.1
+  - uses: gorbenborgen-maker/prefixprobe@v0.2.2
     with:
       traces: fixtures/bedrock_drift.jsonl
       format: sarif

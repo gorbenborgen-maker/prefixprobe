@@ -255,7 +255,7 @@ RULE_METADATA: dict[str, dict[str, str]] = {
 }
 
 
-def format_sarif(report: AuditReport, version: str = "0.2.1") -> str:
+def format_sarif(report: AuditReport, version: str = "0.2.2") -> str:
     """SARIF v2.1.0 output for GitHub Code Scanning (100% open-source, no paid tier)."""
     rules_seen: dict[str, dict] = {}
     results: list[dict] = []

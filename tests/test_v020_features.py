@@ -321,7 +321,7 @@ class TestFixturesAndIsolation(unittest.TestCase):
             )
             self.assertEqual(code, 0)
             sarif = json.loads(out_path.read_text(encoding="utf-8"))
-            self.assertEqual(sarif["runs"][0]["tool"]["driver"]["version"], "0.2.1")
+            self.assertEqual(sarif["runs"][0]["tool"]["driver"]["version"], "0.2.2")
             rule_ids = {r["ruleId"] for r in sarif["runs"][0]["results"]}
             for expected in ("PP001", "PP003", "PP005", "PP010", "PP011"):
                 self.assertIn(expected, rule_ids)
@@ -350,7 +350,7 @@ class TestFixturesAndIsolation(unittest.TestCase):
             "import prefixprobe\n"
             "import prefixprobe.botocore_hook as bh\n"
             "assert hasattr(bh, 'attach_botocore')\n"
-            "assert prefixprobe.__version__ == '0.2.1'\n"
+            "assert prefixprobe.__version__ == '0.2.2'\n"
         )
         proc = subprocess.run(
             [sys.executable, "-c", code],

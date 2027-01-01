@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "prefixprobe"
-version = "0.2.1"
+version = "0.2.2"
 description = "Runtime & CI KV/prompt-cache drift auditor for Bedrock, Anthropic, OpenAI, Gemini, vLLM, SGLang, llama.cpp, and Ollama."
 readme = "README.md"
 license = "Apache-2.0"

@@ -128,14 +128,25 @@ def detect_provider(
     return "openai"
 
 
+
+def _first_nonempty_str(mapping: Any, *keys: str) -> str:
+    if not isinstance(mapping, dict):
+        return ""
+    for k in keys:
+        val = mapping.get(k)
+        if isinstance(val, str) and val.strip():
+            return val.strip()
+    return ""
+
+
 def _extract_model(
     endpoint: str,
     request_body: dict[str, Any],
     response_body: dict[str, Any],
     explicit_model: str = "",
 ) -> str:
-    if explicit_model:
-        return explicit_model
+    if isinstance(explicit_model, str) and explicit_model.strip():
+        return explicit_model.strip()
     ep_path = urlsplit(endpoint or "").path
     m = _BEDROCK_MODEL_RE.search(ep_path)
     if m:
@@ -144,10 +155,9 @@ def _extract_model(
     if gm:
         return unquote(gm.group(1))
     for src in (request_body, response_body):
-        if isinstance(src, dict):
-            val = src.get("model") or src.get("modelId") or src.get("modelVersion")
-            if isinstance(val, str) and val.strip():
-                return val.strip()
+        found = _first_nonempty_str(src, "model", "modelId", "model_id", "modelVersion")
+        if found:
+            return found
     return "unknown"
 
 
@@ -698,6 +708,7 @@ def load_trace_file(
                         rbody if isinstance(rbody, dict) else {},
                         endpoint=ep,
                         provider=provider if provider != "auto" else "bedrock",
+                        model=_first_nonempty_str(entry, "model", "model_id", "modelId"),
                         session_id=str(entry.get("session_id") or p.stem),
                         turn_index=idx,
                         ttft_ms=_safe_float(entry.get("ttft_ms")),
@@ -742,7 +753,7 @@ def _parse_trace_item(
         resp_body,
         endpoint=str(item.get("endpoint") or item.get("path") or ""),
         provider=str(item.get("provider") or provider),
-        model=str(item.get("model") or ""),
+        model=_first_nonempty_str(item, "model", "model_id", "modelId"),
         session_id=str(item.get("session_id") or "default"),
         turn_index=_safe_int(item.get("turn_index"), idx),
         ttft_ms=_safe_float(item.get("ttft_ms")),

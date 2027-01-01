@@ -80,7 +80,7 @@ class _FakeEventStream:
 
 class TestV021SecurityAndHardening(unittest.TestCase):
     def test_version_is_021(self) -> None:
-        self.assertEqual(__version__, "0.2.1")
+        self.assertEqual(__version__, "0.2.2")
 
     def test_model_regex_strips_query_and_fragment(self) -> None:
         ep = "/v1beta/models/gemini-2.5-pro:generateContent?key=AIzaSySecretKey1234567890"

@@ -5,6 +5,13 @@ All notable changes to `prefixprobe` are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.2.2] - 2027-01-01
+
+Cross-project integration fix by **gorbenborgen-maker**.
+
+### Fixed
+- **Cassette model extraction (`parsers.py`)**: Extract `model_id` and `modelId` from `converse-local` JSONL and single-document VCR cassettes (`converse_cassettes.jsonl`) so `prefixprobe audit` reports the exact model (e.g. `bedrock/llama3.2:3b`) instead of `bedrock/unknown`.
+
 ## [0.2.1] - 2027-01-01
 
 ### Security & Hardening
@@ -61,6 +68,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Zero-proxy `botocore` hook for AWS Bedrock `Converse` and `ConverseStream`.
 - Rules `PP001`–`PP010` and formatters for terminal text, JSON, Markdown, JUnit XML, and SARIF v2.1.0.
 
+[0.2.2]: https://github.com/gorbenborgen-maker/prefixprobe/compare/v0.2.1...v0.2.2
 [0.2.1]: https://github.com/gorbenborgen-maker/prefixprobe/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/gorbenborgen-maker/prefixprobe/compare/v0.1.2...v0.2.0
 [0.1.2]: https://github.com/gorbenborgen-maker/prefixprobe/compare/v0.1.1...v0.1.2
