@@ -1,4 +1,4 @@
-FROM python:3.12-slim
+FROM python:3.15-slim
 
 LABEL org.opencontainers.image.title="prefixprobe" \
       org.opencontainers.image.description="Runtime & CI KV/prompt-cache drift auditor for LLM stacks" \
