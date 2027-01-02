@@ -1,0 +1,42 @@
+name: Bug report
+description: Report a bug or false positive/negative in prefixbrace.
+labels: ["bug"]
+body:
+  - type: input
+    id: version
+    attributes:
+      label: prefixbrace version
+      placeholder: "0.2.0"
+    validations:
+      required: true
+  - type: dropdown
+    id: provider
+    attributes:
+      label: Provider
+      options:
+        - auto
+        - bedrock
+        - anthropic
+        - openai
+        - gemini
+        - vllm
+        - sglang
+        - llamacpp
+        - ollama
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Reproduction steps
+      description: Command run and minimal redacted trace snippet.
+      placeholder: |
+        prefixbrace audit trace.jsonl --format text
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected vs actual behavior
+    validations:
+      required: true

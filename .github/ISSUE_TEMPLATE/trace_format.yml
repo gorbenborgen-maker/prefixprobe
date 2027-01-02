@@ -1,0 +1,32 @@
+name: Trace format / provider request
+description: Request support for a new LLM wire format, caching header, or usage field.
+labels: ["enhancement", "trace-format"]
+body:
+  - type: input
+    id: provider
+    attributes:
+      label: Provider / engine name
+      placeholder: "e.g. DeepSeek, Fireworks, TensorRT-LLM"
+    validations:
+      required: true
+  - type: textarea
+    id: sample_request
+    attributes:
+      label: Redacted request payload
+      description: Remove all API keys, secrets, and user PII before pasting.
+      render: json
+    validations:
+      required: true
+  - type: textarea
+    id: sample_response
+    attributes:
+      label: Redacted response usage object
+      render: json
+    validations:
+      required: true
+  - type: textarea
+    id: docs_link
+    attributes:
+      label: Link to official prompt/KV-caching documentation
+    validations:
+      required: false

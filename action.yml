@@ -1,0 +1,119 @@
+name: prefixbrace
+description: Runtime & CI KV/prompt-cache drift auditor with SARIF, JUnit, and Markdown gates.
+author: gorbenborgen-maker
+branding:
+  icon: shield
+  color: blue
+
+inputs:
+  traces:
+    description: Space-separated path(s) to JSONL trace or converse-local cassette files.
+    required: true
+  provider:
+    description: Provider override (auto|bedrock|anthropic|openai|gemini|vllm|sglang|llamacpp|ollama).
+    required: false
+    default: auto
+  format:
+    description: Output format (text|json|md|junit|sarif).
+    required: false
+    default: sarif
+  output:
+    description: Optional output file path for the generated report.
+    required: false
+    default: prefixbrace.sarif
+  fail-below-hit-rate:
+    description: Exit non-zero if cache hit rate falls below threshold (0.0-1.0).
+    required: false
+    default: ""
+  max-wasted-usd:
+    description: Exit non-zero if estimated wasted USD exceeds threshold.
+    required: false
+    default: ""
+  min-turns:
+    description: Exit non-zero if total observed turns is below threshold.
+    required: false
+    default: ""
+  fail-on-drift:
+    description: Set to "true" to exit non-zero if any prefix drift event occurred.
+    required: false
+    default: "false"
+  python-version:
+    description: Python version used to run prefixbrace.
+    required: false
+    default: "3.12"
+  package-version:
+    description: Pinned prefixbrace package version (PEP 440, e.g. "0.3.0").
+    required: false
+    default: "0.3.0"
+
+outputs:
+  report-path:
+    description: Path to the written audit report file (if output was set).
+    value: ${{ inputs.output }}
+
+runs:
+  using: composite
+  steps:
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: ${{ inputs.python-version }}
+
+    - name: Install prefixbrace
+      shell: bash
+      env:
+        INPUT_PACKAGE_VERSION: ${{ inputs.package-version }}
+      run: |
+        set -euo pipefail
+        if [[ ! "$INPUT_PACKAGE_VERSION" =~ ^[0-9]+(\.[0-9]+)+([ab]|rc)?[0-9]*(\.post[0-9]+|\.dev[0-9]+)?$ ]]; then
+          echo "Invalid package-version (must match PEP 440): $INPUT_PACKAGE_VERSION" >&2
+          exit 2
+        fi
+        python -m pip install --disable-pip-version-check "prefixbrace==${INPUT_PACKAGE_VERSION}"
+
+    - name: Run prefixbrace audit
+      shell: bash
+      env:
+        INPUT_TRACES: ${{ inputs.traces }}
+        INPUT_PROVIDER: ${{ inputs.provider }}
+        INPUT_FORMAT: ${{ inputs.format }}
+        INPUT_OUTPUT: ${{ inputs.output }}
+        INPUT_FAIL_BELOW_HIT_RATE: ${{ inputs.fail-below-hit-rate }}
+        INPUT_MAX_WASTED_USD: ${{ inputs.max-wasted-usd }}
+        INPUT_MIN_TURNS: ${{ inputs.min-turns }}
+        INPUT_FAIL_ON_DRIFT: ${{ inputs.fail-on-drift }}
+      run: |
+        set -euo pipefail
+        if [[ "$INPUT_FAIL_ON_DRIFT" != "true" && "$INPUT_FAIL_ON_DRIFT" != "false" ]]; then
+          echo "Invalid fail-on-drift (must be 'true' or 'false'): $INPUT_FAIL_ON_DRIFT" >&2
+          exit 2
+        fi
+        read -r -a trace_files <<< "$INPUT_TRACES"
+        if [[ "${#trace_files[@]}" -eq 0 ]]; then
+          echo "traces input must not be empty" >&2
+          exit 2
+        fi
+        for trace_arg in "${trace_files[@]}"; do
+          if [[ "$trace_arg" == -* ]]; then
+            echo "Trace path must not start with '-': $trace_arg" >&2
+            exit 2
+          fi
+        done
+        args=(audit --provider "$INPUT_PROVIDER" --format "$INPUT_FORMAT")
+        if [[ -n "$INPUT_OUTPUT" ]]; then
+          args+=(--output "$INPUT_OUTPUT")
+        fi
+        if [[ -n "$INPUT_FAIL_BELOW_HIT_RATE" ]]; then
+          args+=(--fail-below-hit-rate "$INPUT_FAIL_BELOW_HIT_RATE")
+        fi
+        if [[ -n "$INPUT_MAX_WASTED_USD" ]]; then
+          args+=(--max-wasted-usd "$INPUT_MAX_WASTED_USD")
+        fi
+        if [[ -n "$INPUT_MIN_TURNS" ]]; then
+          args+=(--min-turns "$INPUT_MIN_TURNS")
+        fi
+        if [[ "$INPUT_FAIL_ON_DRIFT" == "true" ]]; then
+          args+=(--fail-on-drift)
+        fi
+        args+=(-- "${trace_files[@]}")
+        python -m prefixbrace "${args[@]}"
