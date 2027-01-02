@@ -127,6 +127,45 @@ Native cassette support for **`converse-local` VCR cassettes** (`prefixbrace aud
 - **No TLS-MITM certificate generation**: use `attach_botocore` or point your SDK's `base_url` at `prefixbrace proxy` over localhost/private VPC.
 - **Streaming usage capture** depends on the upstream emitting usage events (e.g. `stream_options.include_usage` for OpenAI-compatible chat streams, or `--enable-prompt-tokens-details` / `--enable-cache-report` on vLLM/SGLang).
 
+## Part of the Local-First AI Agent Stack
+
+Built and maintained by **[gorbenborgen-maker](https://github.com/gorbenborgen-maker)** — all 7 tools are **Apache-2.0**, offline-first, zero-telemetry, and verified together in a single Python 3.10–3.13 environment with **zero dependency conflicts**.
+
+<p align="center">
+  <a href="https://github.com/gorbenborgen-maker">
+    <img src="https://raw.githubusercontent.com/gorbenborgen-maker/gorbenborgen-maker/main/stack-architecture.svg" alt="Local-First AI Agent Stack Architecture" width="100%">
+  </a>
+</p>
+
+### Why connect `prefixbrace` with the rest of the stack?
+
+- **Live alert → exact byte-level root cause:** When `ctxhud` Cache Doctor flags `SUBAGENT_PREFIX_SHIFT` or `INSTRUCTION_EDIT` during a coding-agent session, run `prefixbrace` to pinpoint the exact header, tool schema, or system prompt line that invalidated the KV cache.
+- **Zero-cost local Bedrock & OpenAI trace capture:** Chain `prefixbrace` (`:8790`) → `converse-local` (`:8788`) → `CallBrace` (`:8787`) to capture clean traces and audit `converse-local` VCR cassettes directly (`prefixbrace audit cassettes/`).
+- **3-layer offline CI quality gate:** Pair `prefixbrace` (prompt/KV-cache drift) with `quantbrace` (GGUF quantization drift) and `sigdiff` (statistical eval pass-rate drift) — all three emit native GitHub **SARIF** and **JUnit**.
+
+```bash
+# Install the entire stack in one clean venv (zero dependency conflicts)
+pip install callbrace converse-local prefixbrace ctxhud sigdiff mcpbrace quantbrace
+
+# Proxy live traffic through converse-local (:8788) -> CallBrace (:8787)
+prefixbrace proxy --upstream http://127.0.0.1:8788 --port 8790 --provider bedrock --trace trace.jsonl
+
+# Unified CI gates (KV-cache + quantization + statistical eval)
+prefixbrace audit trace.jsonl --format sarif -o prefixbrace.sarif
+quantbrace diff --baseline q8.jsonl --candidate q4.jsonl --format sarif -o quantbrace.sarif
+sigdiff compare baseline_eval.jsonl candidate_eval.jsonl --format sarif -o sigdiff.sarif
+```
+
+| Project | Latest | Port / Mode | Role in the Stack |
+| :--- | :---: | :---: | :--- |
+| **[CallBrace](https://github.com/gorbenborgen-maker/callbrace)** | `v2.4.8` | `:8787` | OpenAI/Anthropic/Responses tool-call repair proxy, MCP schema diet & loop guard |
+| **[converse-local](https://github.com/gorbenborgen-maker/converse-local)** | `v0.3.6` | `:8788` | Local AWS Bedrock Converse / ConverseStream emulator, guardrails & VCR cassettes |
+| **[prefixbrace](https://github.com/gorbenborgen-maker/prefixbrace)** *(this repo)* | `v0.3.0` | `:8790 / CLI` | Runtime & CI prompt/KV-cache drift auditor (`PP001`–`PP012`, SARIF/JUnit) |
+| **[ctxhud](https://github.com/gorbenborgen-maker/ctxhud)** | `v0.1.1` | `TUI / CLI` | Live terminal HUD, cache doctor, MCP bloat audit & HTML/SVG flamegraph |
+| **[mcpbrace](https://github.com/gorbenborgen-maker/mcpbrace)** | `v1.0.0` | `stdio / CLI` | Zero-dependency sandbox, schema lockfile & policy firewall for local MCP servers |
+| **[quantbrace](https://github.com/gorbenborgen-maker/quantbrace)** | `v1.0.0` | `CLI / CI` | Zero-dependency GGUF inspector & quantization-drift CI gate (JSON/tool/KL) |
+| **[sigdiff](https://github.com/gorbenborgen-maker/sigdiff)** | `v1.0.0` | `CLI / CI` | Zero-dependency statistical CI regression gate (Wilson CI, McNemar, Bootstrap, SPRT) |
+
 ## License
 
 Apache License 2.0 — see `LICENSE` and `NOTICE`.
