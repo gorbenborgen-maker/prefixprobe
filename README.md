@@ -1,12 +1,4 @@
 # prefixbrace
-
-<p>
-  <a href="https://github.com/gorbenborgen-maker/prefixbrace/actions/workflows/ci.yml"><img src="https://github.com/gorbenborgen-maker/prefixbrace/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
-  <a href="https://pypi.org/project/prefixbrace/"><img src="https://img.shields.io/pypi/v/prefixbrace" alt="PyPI"></a>
-  <a href="https://pypi.org/project/prefixbrace/"><img src="https://img.shields.io/pypi/pyversions/prefixbrace" alt="Python"></a>
-  <a href="https://github.com/gorbenborgen-maker/prefixbrace/blob/main/LICENSE"><img src="https://img.shields.io/badge/License-Apache_2.0-blue.svg" alt="License"></a>
-</p>
-
 **Runtime & CI KV/prompt-cache drift auditor, transparent HTTP/SSE/EventStream proxy, and 1-line `botocore` hook for AWS Bedrock, Anthropic, OpenAI, Google Gemini, vLLM, SGLang, llama.cpp, and Ollama.**
 
 Created and maintained by **[gorbenborgen-maker](https://github.com/gorbenborgen-maker)**.
